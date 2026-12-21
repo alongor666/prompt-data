@@ -1,0 +1,208 @@
+{
+  "version": "1.0.0",
+  "title": "Prompt Data",
+  "subtitle": "dev-retro-assets 结构化使用场景与高频指令台",
+  "sharedVars": [
+    {
+      "key": "project",
+      "label": "项目名",
+      "placeholder": "如 demo-app"
+    },
+    {
+      "key": "topic",
+      "label": "主题",
+      "placeholder": "如 一线调研汇总"
+    },
+    {
+      "key": "pr",
+      "label": "PR 或分支",
+      "placeholder": "如 PR #42"
+    }
+  ],
+  "routes": [
+    {
+      "id": "route-1",
+      "badge": "路由 1",
+      "name": "汇报、路演与项目复盘",
+      "shortName": "汇报复盘",
+      "summary": "撰写阶段进展汇报、对外路演稿或项目复盘总览时触发，强制输出三层完整叙事并回溯台账实证。"
+    },
+    {
+      "id": "route-2",
+      "badge": "路由 2",
+      "name": "一线调研回收与横向汇总",
+      "shortName": "一线调研",
+      "summary": "接收一线访谈回收件、落实跨仓脱敏防火墙，稳定产出四类结构化研发与知识库成果。"
+    },
+    {
+      "id": "route-3",
+      "badge": "路由 3",
+      "name": "节点产物归档与门禁推送",
+      "shortName": "节点归档",
+      "summary": "阶段收尾标准五步闭环落盘：同步、三层隔离脱敏、更新台账、跑只读门禁、当场推送私有远端。"
+    },
+    {
+      "id": "route-4",
+      "badge": "路由 4",
+      "name": "开新项目防重造轮子",
+      "shortName": "防造轮子",
+      "summary": "立项或开工前先扫描跨项目外溢总表，优先复用既有技能与工程工具，并追踪模板复用晋升。"
+    },
+    {
+      "id": "route-5",
+      "badge": "路由 5",
+      "name": "PR 合并与发布上线收尾联动",
+      "shortName": "收尾联动",
+      "summary": "严格按独立核实、抢救未跟踪产物并评估归档、安全清理工作树与本地分支三步执行。"
+    }
+  ],
+  "commands": [
+    {
+      "id": "r1-three-layer-retro",
+      "routeId": "route-1",
+      "weight": 110,
+      "title": "阶段汇报与复盘三层叙事取材",
+      "trigger": "需要撰写项目阶段汇报、路演大纲或复盘总览时",
+      "vars": [
+        { "key": "project", "label": "项目名", "fallback": "<项目名>" },
+        { "key": "audience", "label": "汇报对象或场景", "fallback": "<汇报对象或场景>" }
+      ],
+      "template": "触发 dev-retro-assets 路由 1：先 git pull --ff-only 同步素材库，按 LEDGER.md → retro-notes/ → reports/ → SPILLOVER.md 顺序读取项目 {{project}} 的全部素材，面向 {{audience}} 输出完整三层叙事（① 业务与产品交付 ② 硬核工程排障与治理实证 ③ 组织级跨项目能力外溢）。所有数字、PR、Commit SHA 与版本号必须回溯台账与源仓实测，不得估算。",
+      "output": "三层完整叙事稿（业务交付 + 工程治理 + 外溢能力）",
+      "guardrail": "所有指标、PR 与 SHA 必须可溯源；引用素材进入外部文档或路演前须再执行一次人工脱敏复核。"
+    },
+    {
+      "id": "r1-fact-audit",
+      "routeId": "route-1",
+      "weight": 100,
+      "title": "路演与汇报稿事实溯源复核",
+      "trigger": "已起草汇报或路演初稿，发布前做数据真实性与脱敏把关时",
+      "vars": [
+        { "key": "project", "label": "项目名", "fallback": "<项目名>" },
+        { "key": "draft", "label": "初稿路径或说明", "fallback": "<初稿路径或说明>" }
+      ],
+      "template": "触发 dev-retro-assets 路由 1 复核：先同步素材库，对照项目 {{project}} 的 LEDGER.md、reports/ 与 SPILLOVER.md 逐项核对 {{draft}} 中的数字、里程碑、PR/SHA 与外溢能力口径，标出【已核实 / 缺失来源 / 口径偏差 / 疑似未脱敏项】，给出最小修订清单。",
+      "output": "逐项事实核对表与脱敏修订清单",
+      "guardrail": "只认台账与源仓实测证据，无法核实的数据必须显式标为缺失来源，严禁补全猜测数字。"
+    },
+    {
+      "id": "r2-intake-interview",
+      "routeId": "route-2",
+      "weight": 95,
+      "title": "一线调研原件脱敏入库",
+      "trigger": "收回一线访谈原件（.md 或 .docx）准备归档留存时",
+      "vars": [
+        { "key": "project", "label": "项目名", "fallback": "<项目名>" },
+        { "key": "source", "label": "原件路径或文件名", "fallback": "<原件路径或文件名>" }
+      ],
+      "template": "触发 dev-retro-assets 路由 2 原件入库：先读素材库 AGENTS.md 并执行 pull --rebase。将 {{source}} 归入 projects/{{project}}/interviews/（首次收到才建目录；若为 .docx 优先转 .md 并对案例与第三方个人标识全员脱敏），更新 LEDGER.md，实跑门禁脚本确认退出码 0 后提交推送至私有远端。",
+      "output": "合规入库的 interviews/ 脱敏原件与更新后的 LEDGER.md",
+      "guardrail": "按需建目录（无文件不建空目录）；客户、经办人、第三方标识与敏感单据原件严禁入库。"
+    },
+    {
+      "id": "r2-cross-synthesis",
+      "routeId": "route-2",
+      "weight": 90,
+      "title": "跨团队一线调研横向汇总（四类产出）",
+      "trigger": "回收多份访谈原件，准备提炼需求清单与知识库冷启动语料时",
+      "vars": [
+        { "key": "project", "label": "项目名", "fallback": "<项目名>" },
+        { "key": "topic", "label": "汇总主题", "fallback": "<汇总主题>" }
+      ],
+      "template": "触发 dev-retro-assets 路由 2 横向汇总：先读 AGENTS.md 并同步素材库，基于 projects/{{project}}/interviews/ 开展主题「{{topic}}」横向汇总，落盘至 projects/{{project}}/synthesis/YYYY-MM-DD-{{topic}}.md。严格执行跨仓脱敏防火墙：受访者真名与具体分支机构名严禁跨出 interviews/，统一替换为角色代号（如 业务负责人-A），禁现原文件名。固定输出 4 类成果：① 业务需求与分歧裁决表 ② 内部管理能力清单 ③ 知识库冷启动语料 ④ 待确认口径总表，完成后走路由 3 校验推送。",
+      "output": "synthesis/ 横向汇总稿（含四类结构化下游交付）",
+      "guardrail": "跨仓脱敏防火墙铁律：受访者真名、具体分支机构名与原始文件名绝不可出现在 synthesis/ 或下游公开仓。"
+    },
+    {
+      "id": "r3-archive-closeout",
+      "routeId": "route-3",
+      "weight": 120,
+      "title": "标准节点归档口令（五步闭环）",
+      "trigger": "阶段收尾、产出可复用提示词/定稿报告/排障闭环或外溢能力需落盘时",
+      "vars": [
+        { "key": "project", "label": "项目名", "fallback": "<项目名>" },
+        { "key": "summary", "label": "本次拟归档产物简述", "fallback": "<本次拟归档产物简述>" }
+      ],
+      "template": "归档本次产物与复盘素材到 dev-retro-assets（项目：{{project}}；本次产物：{{summary}}）。请严格按路由 3 五步闭环执行：① 先 pull --rebase 对齐远端并读正本 AGENTS.md；② 按本体/指针/禁入三层隔离与全员脱敏细则落盘（源码/ADR/技能只登指针不拷贝正文）；③ 更新 projects/{{project}}/LEDGER.md 及必要时顶层 SPILLOVER.md；④ 实跑只读门禁脚本 check_assets.py 确认退出码 0；⑤ 核验无越界改动后 commit 并当场 push 至私有远端。",
+      "output": "脱敏归档落盘 + 台账更新 + 门禁 exit 0 + 已推送私有远端",
+      "guardrail": "严禁拷贝代码/技能源码正文制造双份漂移；严禁推送公开远端；不留未推送提交过夜。"
+    },
+    {
+      "id": "r3-run-gate-check",
+      "routeId": "route-3",
+      "weight": 80,
+      "title": "执行素材库只读门禁与钩子检查",
+      "trigger": "手工编辑素材库或新开发机克隆后核验脱敏、断链与钩子接线时",
+      "vars": [],
+      "template": "对 dev-retro-assets 执行只读门禁校验：运行 scripts/check_assets.py，汇报文件扫描数、脱敏/断链/结构结果及全部 L1 告警；如出现 [HOOKS-NOT-WIRED] 请执行 --install-hooks 补齐版本化钩子，如出现 [PROMOTE-CANDIDATE] 请列出待沉淀为独立技能的候选清单。",
+      "output": "门禁实跑结果汇总、钩子状态与技能化晋升提醒",
+      "guardrail": "门禁为 fail-closed 策略，任何非 0 退出码必须先清零错误再提交推送。"
+    },
+    {
+      "id": "r4-scan-spillover",
+      "routeId": "route-4",
+      "weight": 105,
+      "title": "开新项目前扫描 SPILLOVER 外溢能力",
+      "trigger": "启动新项目、技术选型或准备新写脚本/技能之前",
+      "vars": [
+        { "key": "goal", "label": "新项目或任务目标", "fallback": "<新项目或任务目标>" }
+      ],
+      "template": "触发 dev-retro-assets 路由 4：先 git pull --ff-only 同步素材库，扫描顶层 SPILLOVER.md 的外溢技能簇、工程工具与全局规则，针对「{{goal}}」给出：① 可直接复用的现成能力清单与指针 ② 明确缺失、确实需要新建的最小边界，避免重复造轮子。",
+      "output": "可直用既有能力清单 + 最小自建边界论证",
+      "guardrail": "新造轮子前必须证明既有技能与工具链无法覆盖。"
+    },
+    {
+      "id": "r4-track-reuse",
+      "routeId": "route-4",
+      "weight": 75,
+      "title": "更新模板复用计数与技能晋升评估",
+      "trigger": "再次复用 prompts/ 模板或指引，累加复用计数并判断是否晋升技能时",
+      "vars": [
+        { "key": "asset", "label": "复用模板或素材名", "fallback": "<复用模板或素材名>" }
+      ],
+      "template": "触发 dev-retro-assets 路由 4 复用登记：在 SPILLOVER.md 观测池更新「{{asset}}」的复用次数与本次场景。若累计复用 ≥ 2 次，给出沉淀为通用独立技能的边界建议，并转入路由 3 跑 check_assets.py（exit 0）当场 commit + push。",
+      "output": "更新后的 SPILLOVER.md 观测池与技能化边界建议",
+      "guardrail": "凡改写观测池复用计数，必须完整走完门禁校验并当场 commit + push，禁留脏工作区。"
+    },
+    {
+      "id": "r5-merged-shortcut",
+      "routeId": "route-5",
+      "weight": 115,
+      "title": "口令 merged（PR 合并后先评归档再清分支）",
+      "trigger": "确认 PR 已合入主干，准备同步主干、评估归档并回收临时工作树与本地分支时",
+      "vars": [
+        { "key": "pr", "label": "PR 编号或分支说明", "fallback": "<PR 编号或分支说明>" }
+      ],
+      "template": "merged（{{pr}}）。请按 dev-retro-assets 路由 5 严格三步执行：① 用 gh pr view 独立核实确为 MERGED（若仍 OPEN 立即停机回报，绝不代执行合并）并记录 headRefOid，主工作树干净且在默认分支时 pull --ff-only；② 先查待清理 worktree 的 git status --porcelain --ignored 抢救被忽略的唯一过程产物，再跑 5 项归档评估，有命中列出清单向我确认是否走路由 3；③ 优先通过 cleanup-worktrees 预演后按单条命令安全清理已合并 worktree 与本地分支。",
+      "output": "PR 合并核实 + 唯一产物抢救 + 5 项归档评估 + 安全清理结果",
+      "guardrail": "口令 merged 绝不构成代执行合并授权；严禁先删工作树再查 .gitignore 产物；删除命令一次一条禁 && 串联。"
+    },
+    {
+      "id": "r5-release-closeout",
+      "routeId": "route-5",
+      "weight": 85,
+      "title": "发布上线验证后的里程碑收尾评估",
+      "trigger": "完成独立发版或线上验证、无新待删分支，评估是否入账里程碑时",
+      "vars": [
+        { "key": "project", "label": "项目名", "fallback": "<项目名>" },
+        { "key": "version", "label": "版本号或验证实证", "fallback": "<版本号或验证实证>" }
+      ],
+      "template": "上线收尾（项目：{{project}}；验证版本/实证：{{version}}）。请按 dev-retro-assets 路由 5 跳过分支清理，直接对照 5 项归档信号评估本次发布是否需要以「里程碑上线」入账 LEDGER.md 或更新 SPILLOVER.md；如命中请列出拟归档清单，经我确认后走路由 3 校验推送。",
+      "output": "5 项归档信号评估结果与拟入账清单",
+      "guardrail": "以「里程碑上线」入账 LEDGER.md 必须具备线上部署或版本验证实证，不得与普通代码合入混淆。"
+    },
+    {
+      "id": "r5-rescue-ignored",
+      "routeId": "route-5",
+      "weight": 70,
+      "title": "清理 worktree 前的 .gitignore 产物抢救检查",
+      "trigger": "准备清理某个临时工作树，担心内部留有未跟踪定稿报告或体检单时",
+      "vars": [
+        { "key": "worktree", "label": "工作树路径", "fallback": "<工作树路径>" }
+      ],
+      "template": "在清理工作树 {{worktree}} 前执行产物抢救核查：运行 git -C {{worktree}} status --porcelain --ignored，重点识别被 .gitignore 排除但尚未归档或移存的唯一报告、体检单、日志与调研稿，列出清单并建议归档去向；核实完毕前不执行删除。",
+      "output": "未跟踪/被忽略唯一过程产物清单与移存建议",
+      "guardrail": "核实并抢救完毕前禁止执行 git worktree remove。"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Data — dev-retro-assets 结构化指令台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 全站单口令门锁屏（未认证时仅渲染此屏，不输出任何业务指令或计数） -->
+  <main id="lock-screen" class="lock-screen" hidden>
+    <section class="lock-panel" aria-labelledby="lock-title">
+      <div class="lock-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1 id="lock-title" class="lock-title">Prompt Data</h1>
+          <p class="lock-subtitle">结构化使用场景与高频指令工作台</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="lock-form" novalidate>
+        <label class="field-label" for="passcode-input">访问口令</label>
+        <input
+          id="passcode-input"
+          name="passcode"
+          type="password"
+          class="text-input lock-input"
+          autocomplete="current-password"
+          placeholder="输入个人口令解锁"
+          required
+        />
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button id="login-submit" type="submit" class="btn btn-primary lock-submit">解锁工作台</button>
+      </form>
+
+      <p class="lock-footnote">验证通过后将记住会话 30 天，多设备共享实时复制排行与自定义指令。</p>
+    </section>
+  </main>
+
+  <!-- 已解锁主工作台 -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand-group">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Prompt Data</span>
+          <span id="service-status" class="status-pill status-online" title="后端持久化状态">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">已连接</span>
+          </span>
+        </div>
+
+        <div class="search-wrap">
+          <label class="sr-only" for="search-input">搜索指令</label>
+          <input
+            id="search-input"
+            type="search"
+            class="search-input"
+            placeholder="搜索场景、口令或红线"
+            autocomplete="off"
+          />
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button id="search-clear" type="button" class="search-clear" aria-label="清空搜索" hidden>×</button>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-new-command" type="button" class="btn btn-outline">新建指令</button>
+          <button id="btn-open-backup" type="button" class="btn btn-ghost">备份</button>
+          <button id="btn-logout" type="button" class="btn btn-ghost" hidden>锁定</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 快捷变量上下文条 -->
+    <section class="vars-strip" aria-label="快捷变量上下文">
+      <div class="vars-strip-inner">
+        <span class="vars-strip-label">快捷变量</span>
+        <div id="shared-vars-inputs" class="vars-fields"></div>
+        <button id="btn-clear-vars" type="button" class="btn-link">清空变量</button>
+      </div>
+    </section>
+
+    <!-- 窄屏横向路由条（< 1040px 显示） -->
+    <nav id="mobile-route-bar" class="mobile-route-bar" aria-label="场景快速定位"></nav>
+
+    <!-- 服务告警横幅（弱网或会话过期时直白提示） -->
+    <div id="alert-banner" class="alert-banner" role="status" hidden>
+      <span id="alert-banner-text"></span>
+      <button id="alert-banner-action" type="button" class="btn-link" hidden></button>
+    </div>
+
+    <div class="workbench">
+      <!-- 左侧常驻索引轨（桌面端） -->
+      <aside class="index-rail" aria-label="路由索引">
+        <div class="rail-sticky">
+          <div class="rail-section-label">工作台视图</div>
+          <nav id="rail-nav" class="rail-nav"></nav>
+          <div class="rail-summary">
+            <div class="rail-stat-row">
+              <span>指令总数</span>
+              <strong id="rail-total-commands" class="num">0</strong>
+            </div>
+            <div class="rail-stat-row">
+              <span>累计复制</span>
+              <strong id="rail-total-copies" class="num">0</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧主账本列 -->
+      <main class="ledger-column">
+        <!-- 上区：高频常用榜 -->
+        <section id="section-top" class="ledger-section" aria-labelledby="top-heading">
+          <div class="section-head">
+            <div>
+              <h1 id="top-heading" class="section-title">高频常用榜</h1>
+              <p class="section-desc">按真实复制次数实时降序排列，最顺手的指令自动浮到顶部。</p>
+            </div>
+            <button id="btn-toggle-full-rank" type="button" class="btn btn-ghost btn-sm" hidden>展开完整排行</button>
+          </div>
+          <div id="top-board" class="top-board"></div>
+        </section>
+
+        <!-- 下区：全部结构化场景（顺序固定防误点） -->
+        <section id="section-catalog" class="ledger-section" aria-labelledby="catalog-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="catalog-heading" class="section-title">全部结构化场景</h2>
+              <p class="section-desc">五大路由按既定顺序固定排布，点击复制不会跳动移位。</p>
+            </div>
+            <div class="segmented" role="group" aria-label="分组内排序方式">
+              <button id="sort-scene" type="button" class="seg-btn active" data-mode="scene">场景顺序</button>
+              <button id="sort-freq" type="button" class="seg-btn" data-mode="freq">组内按频次</button>
+            </div>
+          </div>
+
+          <div id="search-meta" class="search-meta" hidden></div>
+          <div id="routes-container" class="routes-container"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 新建 / 编辑自定义指令抽屉 -->
+  <div id="editor-backdrop" class="drawer-backdrop" hidden>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <div class="drawer-header">
+        <h2 id="editor-title" class="drawer-title">新建自定义指令</h2>
+        <button id="editor-close" type="button" class="icon-close" aria-label="关闭抽屉">×</button>
+      </div>
+      <form id="editor-form" class="drawer-body" novalidate>
+        <input id="editor-id" type="hidden" />
+        <div class="form-row">
+          <label class="field-label" for="editor-cmd-title">指令标题（必填）</label>
+          <input id="editor-cmd-title" type="text" class="text-input" maxlength="120" placeholder="例如：快速梳理本周项目关键变更" required />
+        </div>
+
+        <div class="form-row">
+          <label class="field-label" for="editor-route">归属分组</label>
+          <select id="editor-route" class="text-input"></select>
+        </div>
+
+        <div class="form-row">
+          <label class="field-label" for="editor-trigger">触发时机</label>
+          <input id="editor-trigger" type="text" class="text-input" maxlength="400" placeholder="什么情境下使用这条指令" />
+        </div>
+
+        <div class="form-row">
+          <label class="field-label" for="editor-template">指令正文（必填，支持 {{变量名}} 槽位）</label>
+          <textarea id="editor-template" class="text-input mono-textarea" rows="6" maxlength="8000" placeholder="输入可直接复制发给 AI 的完整口令，可使用 {{project}}、{{topic}} 等占位变量" required></textarea>
+          <div id="editor-vars-preview" class="vars-preview"></div>
+        </div>
+
+        <div class="form-row">
+          <label class="field-label" for="editor-output">预期产出</label>
+          <input id="editor-output" type="text" class="text-input" maxlength="400" placeholder="执行后期望得到的产物或结论" />
+        </div>
+
+        <div class="form-row">
+          <label class="field-label" for="editor-guardrail">规则与红线</label>
+          <textarea id="editor-guardrail" class="text-input" rows="2" maxlength="600" placeholder="可选：需要提醒自己的脱敏、核验或防误删红线"></textarea>
+        </div>
+
+        <p id="editor-error" class="form-error" role="alert" hidden></p>
+
+        <div class="drawer-footer">
+          <button id="editor-cancel" type="button" class="btn btn-ghost">取消</button>
+          <button id="editor-submit" type="submit" class="btn btn-primary">保存指令</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 备份与恢复抽屉 -->
+  <div id="backup-backdrop" class="drawer-backdrop" hidden>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+      <div class="drawer-header">
+        <h2 id="backup-title" class="drawer-title">数据备份与恢复</h2>
+        <button id="backup-close" type="button" class="icon-close" aria-label="关闭抽屉">×</button>
+      </div>
+      <div class="drawer-body">
+        <section class="backup-block">
+          <h3 class="backup-subtitle">导出当前状态</h3>
+          <p class="backup-desc">下载包含全部复制计数、自定义指令与快捷变量的 JSON 快照文件，可用于异地归档或迁移。</p>
+          <button id="btn-export-json" type="button" class="btn btn-outline">导出备份文件</button>
+        </section>
+
+        <hr class="divider" />
+
+        <section class="backup-block">
+          <h3 class="backup-subtitle">从 JSON 备份恢复</h3>
+          <p class="backup-desc">选择此前导出的备份文件，按所选策略写入服务器数据库。</p>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="import-mode" value="merge" checked />
+              <span>合并恢复（保留两边较大的复制次数，合并自定义指令）</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="import-mode" value="replace" />
+              <span>完全覆盖（清空当前计数与自定义指令，按备份文件重建）</span>
+            </label>
+          </div>
+          <label class="file-picker">
+            <input id="import-file-input" type="file" accept=".json,application/json" />
+            <span id="import-file-label">选择备份 JSON 文件</span>
+          </label>
+          <p id="backup-status" class="form-info" hidden></p>
+          <p id="backup-error" class="form-error" role="alert" hidden></p>
+          <button id="btn-import-json" type="button" class="btn btn-primary" disabled>执行恢复</button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

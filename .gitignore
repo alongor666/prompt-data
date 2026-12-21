@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime state & secrets (NEVER commit)
+.env
+.env.*
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite*
+*.log
+
+# OS / Editor
+.DS_Store
+._*
+.vscode/
+.idea/

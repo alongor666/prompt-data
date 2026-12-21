@@ -1,0 +1,17 @@
+[Unit]
+Description=Prompt Data Structured Command Workbench
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/prompt-data/app
+EnvironmentFile=/etc/prompt-data/prompt-data.env
+ExecStart=/usr/bin/python3 /srv/prompt-data/app/backend/server.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
