@@ -221,6 +221,14 @@ class PromptDataServerTests(unittest.TestCase):
             html = resp.read().decode("utf-8")
             self.assertIn("Prompt Data", html)
 
+        head_req = urllib.request.Request(f"{self.base_url}/prompt-data/", method="HEAD")
+        with urllib.request.urlopen(head_req) as resp:
+            self.assertEqual(resp.status, 200)
+
+        head_health = urllib.request.Request(f"{self.base_url}/prompt-data/api/health", method="HEAD")
+        with urllib.request.urlopen(head_health) as resp:
+            self.assertEqual(resp.status, 200)
+
         status, _, _ = self.request_json("GET", "/prompt-data/../../etc/passwd", use_cookies=False)
         self.assertIn(status, {403, 404})
 

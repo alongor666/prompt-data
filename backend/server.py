@@ -262,7 +262,7 @@ class PromptDataHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "请先输入访问口令解锁工作台。", "code": "UNAUTHORIZED"})
         return False
 
-    def _serve_static(self, rel_path: str) -> None:
+    def _serve_static(self, rel_path: str, head_only: bool = False) -> None:
         if rel_path in {"", "/"}:
             target_rel = "index.html"
         else:
@@ -284,7 +284,28 @@ class PromptDataHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache" if ext in {".html", ".js", ".css"} else "public, max-age=3600")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(data)
+        if not head_only:
+            self.wfile.write(data)
+
+    def do_HEAD(self) -> None:
+        path = self._normalized_path()
+        if path == "/api/health":
+            body = json.dumps(
+                {"ok": True, "version": APP_VERSION, "basePath": self.server.config.base_path or "/"},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            return
+        if path.startswith("/api/"):
+            self.send_response(HTTPStatus.METHOD_NOT_ALLOWED)
+            self.end_headers()
+            return
+        self._serve_static(path, head_only=True)
 
     def _command_exists(self, command_id: str) -> bool:
         if command_id in self.server.builtin_ids:
